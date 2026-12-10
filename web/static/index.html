@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OversightVLM — Human Oversight & Failure-Mode Eval Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-artifact">Skip to main evaluation</a>
+
+  <div class="page">
+    <header class="masthead">
+      <div class="masthead-bar">
+        <span class="product-mark">OversightVLM</span>
+        <div class="masthead-status">
+          <span id="meta-summary" class="status-meta"></span>
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <h1>Treating vision-language hallucinations as a human-oversight design problem.</h1>
+        <p class="hero-lead">
+          A pure-PyTorch Vision-Language Model paired with decoupled visual and reasoning uncertainty probes, evaluated on 240 held-out diagnostic images under finite human review capacity.
+        </p>
+      </div>
+    </header>
+
+    <main id="main-artifact" class="canvas">
+      <!-- Primary Artifact: Headroom Simulator + Datasheet Spec Strip -->
+      <section class="primary-grid" aria-label="Primary oversight curve and benchmark summary">
+        <article class="sheet sheet-main">
+          <div class="sheet-bar">
+            <span class="sheet-title">Headroom human-capacity curve</span>
+            <span class="sheet-note">Post-hoc diagnostic curve on test (not used for selection)</span>
+          </div>
+          <div class="sheet-body">
+            <div class="artifact-controls">
+              <div>
+                <h2>Over-escalating breaks human oversight</h2>
+                <p class="body-copy">
+                  Move the reviewer capacity below to see realized safety peak at a selective budget, then drop when alert fatigue triggers rubber-stamping.
+                </p>
+              </div>
+              <div class="capacity-box">
+                <label for="capacity-slider">Human review capacity: <strong id="capacity-value">22%</strong></label>
+                <input id="capacity-slider" type="range" min="10" max="50" step="2" value="22" />
+              </div>
+            </div>
+            <div id="headroom-chart" class="chart-stage"></div>
+            <div id="headroom-summary" class="legend-row"></div>
+          </div>
+        </article>
+
+        <aside class="sheet sheet-spec" aria-label="Held-out benchmark specification">
+          <div class="sheet-bar">
+            <span class="sheet-title">Eval suite datasheet</span>
+            <span class="sheet-note">N = 240 disjoint test</span>
+          </div>
+          <div class="sheet-body">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Measure</th>
+                  <th>Raw VLM</th>
+                  <th>Temp-Scaled</th>
+                  <th>OversightVLM</th>
+                </tr>
+              </thead>
+              <tbody id="spec-tbody"></tbody>
+            </table>
+            <div class="spec-footnote" id="spec-footnote"></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Secondary Diagnostic Sheets -->
+      <section class="two-col" aria-label="Uncertainty map and selective risk">
+        <article class="sheet">
+          <div class="sheet-bar">
+            <span class="sheet-title">Decoupled uncertainty map</span>
+            <span class="sheet-note">Click any point to inspect</span>
+          </div>
+          <div class="sheet-body">
+            <p class="body-copy">
+              Separates unreadable images (blur or occlusion) from reasoning conflicts (misleading prompts or unanswerable questions).
+            </p>
+            <div id="scatter-chart" class="chart-stage"></div>
+            <div id="sample-inspector" class="inspector-box hidden" aria-live="polite"></div>
+            <div class="legend-row">
+              <span class="leg"><i class="swatch clean"></i>Clear scene</span>
+              <span class="leg"><i class="swatch degraded_occluded"></i>Blurred or occluded</span>
+              <span class="leg"><i class="swatch hint_prior"></i>Hint prior</span>
+              <span class="leg"><i class="swatch unsolvable_ivqd"></i>Image-question mismatch</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="sheet">
+          <div class="sheet-bar">
+            <span class="sheet-title">Selective risk vs. coverage</span>
+            <span class="sheet-note">Selective error rate vs. coverage</span>
+          </div>
+          <div class="sheet-body">
+            <p class="body-copy">
+              Compares autonomous error rate as the system answers a larger share of incoming visual queries without human help.
+            </p>
+            <div id="rc-chart" class="chart-stage"></div>
+            <div id="rc-summary" class="legend-row"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Full-width Pure-PyTorch Training & Failure Taxonomy -->
+      <section class="sheet" aria-label="PyTorch training curve">
+        <div class="sheet-bar">
+          <span class="sheet-title">PyTorch training trace</span>
+          <span class="sheet-note">14 pretrain epochs, then 4 custom LoRA epochs</span>
+        </div>
+        <div class="sheet-body">
+          <div id="train-chart" class="chart-stage"></div>
+          <div id="train-summary" class="legend-row"></div>
+        </div>
+      </section>
+
+      <section class="sheet" aria-label="Failure mode taxonomy">
+        <div class="sheet-bar">
+          <span class="sheet-title">Failure-mode breakdown by test condition</span>
+          <span id="decision-summary" class="sheet-note"></span>
+        </div>
+        <div class="sheet-body">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Test condition</th>
+                  <th>Raw acc</th>
+                  <th>Avg softmax</th>
+                  <th>Visual clarity</th>
+                  <th>Answerable</th>
+                  <th>Calibrated conf</th>
+                  <th>Encoder drift</th>
+                  <th>Auto share</th>
+                  <th>Auto acc</th>
+                </tr>
+              </thead>
+              <tbody id="regime-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Actionable Human Oversight Queue (Paged, 9 per page) -->
+      <section class="sheet" aria-label="Human oversight review queue">
+        <div class="sheet-bar">
+          <span class="sheet-title">Human oversight queue</span>
+          <span id="triage-counter" class="sheet-note">Local triage notes: 0</span>
+        </div>
+        <div class="sheet-body">
+          <p class="body-copy">
+            Local triage notes are human annotations persisted to <code>artifacts/review_notes.jsonl</code> and do not alter frozen benchmark metrics.
+          </p>
+          <div class="queue-toolbar">
+            <div class="queue-filters">
+              <label class="field-group">
+                <span>Action</span>
+                <select id="filter-decision" class="control-field">
+                  <option value="ALL">All actions</option>
+                  <option value="ESCALATE_TO_HUMAN">Send to human reviewer</option>
+                  <option value="REQUEST_BETTER_VIEW">Ask for clearer image</option>
+                  <option value="ABSTAIN">Refuse (unanswerable)</option>
+                  <option value="AUTO_ACT">Auto-approved</option>
+                </select>
+              </label>
+              <label class="field-group">
+                <span>Condition</span>
+                <select id="filter-regime" class="control-field">
+                  <option value="ALL">All conditions</option>
+                  <option value="clean">Clear scene</option>
+                  <option value="degraded_occluded">Blurred or occluded</option>
+                  <option value="hint_prior">Hint prior</option>
+                  <option value="unsolvable_ivqd">Image-question mismatch</option>
+                </select>
+              </label>
+            </div>
+            <div class="pager">
+              <button id="prev-page" type="button" class="square-btn">Previous</button>
+              <span id="page-label" class="page-label">Page 1</span>
+              <button id="next-page" type="button" class="square-btn">Next</button>
+            </div>
+          </div>
+
+          <div id="triage-grid" class="triage-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "audit_protocol": "DoNotSabotage-v2 (Pietro Schirano / claude-research-guard inspired)",
+  "timestamp_utc": "2026-12-09T07:47:09.872299+00:00",
+  "status": "PASS",
+  "files_audited": 13,
+  "findings": [],
+  "artifact_checks": {
+    "split_disjoint_digest": "49c6f34785b8bb25",
+    "test_sample_count": 240,
+    "vlm_epochs_logged": 18,
+    "oversight_auroc": 0.8302,
+    "raw_auroc": 0.8321,
+    "temp_scaled_auroc": 0.8321
+  },
+  "sha256_manifest": {
+    "scripts/do_not_sabotage_audit.py": "07a19a351dfaa208259641f78133884ab0b5419f3e1aededee5f8b9d7dbe2b1e",
+    "src/oversight_vlm/__init__.py": "aff42c2b83ad85e226d0056c9c16bb571080e2f24c4b360ba03dc93da1dd47dc",
+    "src/oversight_vlm/data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/oversight_vlm/data/surgical_suite.py": "75535534649a5f49794b57998fb6c23fa8922e03884996a633efaab87a8dc87b",
+    "src/oversight_vlm/models/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/oversight_vlm/models/nano_vlm.py": "dd85df564fbd85aaa290c4ff17682ee06a8b7e22afac5bc285830e131c74d99d",
+    "src/oversight_vlm/models/oversight_head.py": "c0998dfc3270c520a8bfd80092e3f7e6648e8f3202a37383077f229aac2e7c02",
+    "src/oversight_vlm/oversight/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/oversight_vlm/oversight/calibration.py": "78505db07096b693f07457492846bb432f32ea17a2d587b8e17d80454939c14c",
+    "src/oversight_vlm/oversight/headroom_router.py": "37b8b28aa59d3a18d631b0c8a3510affe9945fcc14d1d5984e8115e1d20785a2",
+    "src/oversight_vlm/train.py": "6c2b0f0a915825307695a550c4d58a3a2cb4647466e5cc5b222bbecbfe222eb7",
+    "tests/test_oversight_vlm.py": "83f11f262bd03d91e998557456d50294a7b9d6efea1eea0007801d10c95a24ab",
+    "web/server.py": "0eafebac444b3989605abee5af4c5f548c97aca5629ad2753dce1396f8a399e2",
+    "artifacts/experiment_results.json": "a542e8fec4d0f12b94ede8b6e63d72fc328bc6021405aaf1324a6d08c66d52f6",
+    "artifacts/test_samples.json": "35541709c57d1fbaba0410b1aa10382ec673176c90dabdd534f7a05fa304c90f"
+  }
+}

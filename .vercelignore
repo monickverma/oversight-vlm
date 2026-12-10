@@ -1,0 +1,11 @@
+.venv
+.git
+.pytest_cache
+.agents
+__pycache__
+*.pyc
+pyproject.toml
+tests
+scripts
+artifacts/oversight_vlm_checkpoint.pt
+artifacts/review_notes.jsonl
