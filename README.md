@@ -60,3 +60,31 @@ A pure-PyTorch Vision-Language Model prototype paired with a decoupled Dual-Unce
 - **Automated BoW Text-Only Shortcut Audit:** Clean-vs-IVQD text-only BoW achieves `0.5167` AUROC / `0.5167` accuracy (chance), and uniform `hint_prior` text-only BoW achieves `0.4500` overall accuracy (`0.6500` `circle_count`, `0.3500` `tallest_bar`). On `hint_prior`, raw VLM accuracy is `0.571` on incongruent hints vs `0.625` on congruent hints vs `0.683` on clean scenes.
 - **Split Conformal LAC (`alpha=0.10`, val-fitted `q_hat=0.7391`):** Achieved `0.9208` empirical test coverage with `1.70` average prediction set size (`0.4125` singleton rate, `0.9126` UAcc).
 - **Post-Hoc Diagnostic Headroom Curve (Diagnostic Only — Not Used for Selection):** Sweeping escalation rate from `0%` to `100%` on `test` illustrates the analytical fatigue curve (`0.6333` at `0%` -> `0.7385` post-hoc peak at `32%` -> `0.5601` at `100%`). Primary evaluation uses the frozen val-selected operating point `r*_val` in the table above.
+
+## Real Pretrained HuggingFace VLM Natural-Image Evaluation (`wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M`, CPU)
+
+To evaluate our calibration (`TemperatureScaler`), distribution-free conformal (`SplitConformalLAC`), and 4-way AgentX `Headroom` routing modules on **real natural photographs** beyond the controlled `64x64` synthetic suite, `src/oversight_vlm/evals/natural_vlm_eval.py` runs zero-shot CPU evaluation of the pretrained HuggingFace dual-encoder VLM **`wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M`** (`23,446,017` params, pretrained on YFCC15M) across strictly disjoint `cal=240` / `val=240` / `test=240` splits (`720` distinct real photographs; split digest `df6da83c3cfe6af2`; CPU inference `71.19s`, total wall-clock `421.52s` including HF streaming; saved to `artifacts/natural_vlm_eval.json`):
+
+- **In-Domain (`clean` & `degraded_occluded`):** `timm/oxford-iiit-pet` (`37` fine-grained cat & dog breeds, ~300–500px RGB photographs; `clean` zero-shot accuracy `48.33%`, `degraded_occluded` accuracy `1.67%`, combined answerable accuracy `32.78%`).
+- **Out-of-Domain Unanswerable (`unsolvable_ood`):** `AI-Lab-Makerere/beans` (`500x500px` outdoor plant-leaf photographs queried with the 37 pet-breed prompts).
+
+| Metric (Held-Out Natural-Image Test, All Regimes `N=240`) | Raw Softmax | Temp-Scaled Softmax (`T=1.0416`) | Oversight Probe (`cal`-fitted) |
+| :--- | :---: | :---: | :---: |
+| Error-Detection AUROC (higher is better) | `0.8095` | `0.8078` | **`0.8950`** (`+0.0872` vs Temp, 95% CI `[+0.0449, +0.1328]`) |
+| Expected Calibration Error / ECE (lower is better) | `0.0638` | **`0.0470`** | `0.0609` (answerable-only ECE: **`0.0709`** vs `0.1125` raw) |
+| Selective Risk AURC (lower is better) | `0.5809` | `0.5802` | **`0.5357`** (`-0.0444` vs Temp, 95% CI `[-0.0710, -0.0157]`) |
+| Val-Selected Unrouted Headroom Safety (`r*_val=88%`) | `0.5884` | `0.5884` | `0.5884` |
+
+### Honest Strengths & Failure Modes (Natural-Image Eval)
+
+- **Statistically Significant Error-Detection & Selective-Risk Gains (`B=1000`, `seed=42`):** On all-regime natural images (`N=240`), the `cal`-fitted decoupled oversight probe beats both `Raw Softmax` and `Temp-Scaled Softmax` with `0` outside the 95% paired bootstrap CI on AUROC (`+0.0855` / `+0.0872`) and AURC (`-0.0452` / `-0.0444`).
+- **4-Way AgentX Routing Under 22% Human Capacity (`val`-tuned thresholds):** Routes `N=240` held-out photos into `AUTO_ACT: 67` (all `clean`, boosting autonomous accuracy from `48.33%` clean / `24.58%` forced to **`62.69%`**), `ESCALATE_TO_HUMAN: 53` (`22.08%`, matching capacity), `REQUEST_BETTER_VIEW: 58` (`96.67%` recall on `degraded_occluded`), and `ABSTAIN: 62` (`100.0%` recall on `unsolvable_ood`, plus `2` degraded photos).
+- **Honest Failure Modes & Scope Limits:**
+  - *Conformal set size & conditional shift:* `SplitConformalLAC` (`alpha=0.10`, `q_hat_cal=0.9925` temp-scaled) satisfies its finite-sample marginal guarantee (**`91.11%`** coverage on `N=180` answerable test), but compact 23.45M TinyCLIP on 37 fine-grained breeds requires wide prediction sets (`20.58` avg classes, `0.0%` singletons, `UAcc=0.0969`) and exhibits conditional under-coverage under degradation (`96.67%` on `clean` vs `80.00%` on `degraded_occluded`).
+  - *Unrouted Headroom saturation:* Without 4-way `ABSTAIN`/`REQUEST_BETTER_VIEW` pre-filtering, low forced accuracy (`24.58%`) causes `select_headroom_rate_on_val` to select `r*_val=88%` across all 3 methods, illustrating why decoupled gating is needed to stay within human capacity.
+  - *Scope:* CPU zero-shot dual-encoder inference (closed-set 37-breed prompts, synthetic photographic blur/exposure/occlusion on real photos, cross-domain plant-leaf OOD, and analytical Headroom fatigue parameters) — not multi-billion-parameter generative VQA pretraining or human-subject trials.
+
+```bash
+# Re-run the pretrained HuggingFace VLM natural-image evaluation on CPU (requires optional `hf` + `datasets` deps in local .venv)
+.venv/Scripts/python.exe -m oversight_vlm.evals.natural_vlm_eval
+```

@@ -1,0 +1,309 @@
+{
+  "meta": {
+    "evaluation": "Natural-Image Pretrained HuggingFace VLM Oversight Evaluation",
+    "timestamp_utc": "2026-12-11T05:06:27.032925+00:00",
+    "model_id": "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M",
+    "model_params": 23446017,
+    "device": "cpu",
+    "in_domain_dataset": "timm/oxford-iiit-pet",
+    "num_classes": 37,
+    "ood_dataset": "AI-Lab-Makerere/beans",
+    "splits": {
+      "cal": 240,
+      "val": 240,
+      "test": 240,
+      "per_split_breakdown": {
+        "clean": 120,
+        "degraded_occluded": 60,
+        "unsolvable_ood": 60
+      }
+    },
+    "split_disjoint_digest": "df6da83c3cfe6af2",
+    "seed": 2026,
+    "runtime_seconds": {
+      "data_load": 332.8,
+      "model_load": 2.66,
+      "cpu_inference": 71.19,
+      "total_wall": 421.52
+    },
+    "honest_scope": "CPU zero-shot inference, post-hoc calibration (TemperatureScaler), distribution-free SplitConformalLAC, cal-fitted decoupled oversight probes, and analytical 4-way AgentX Headroom routing on a compact pretrained dual-encoder VLM (23.45M params, YFCC15M). Not multi-B generative VLM pretraining and not human-subject validation.",
+    "honest_limitations": [
+      "Dual-encoder CLIP evaluates closed-set zero-shot image-text prompts (37 breeds) rather than open-ended free-form VQA generation.",
+      "degraded_occluded applies synthetic photographic blur/exposure/occlusion transforms to real photographs rather than naturally collected low-quality camera captures.",
+      "unsolvable_ood uses cross-domain plant-leaf photographs (AI-Lab-Makerere/beans) against pet prompts, which is easier to separate via cosine similarity than near-OOD unseen animal breeds.",
+      "Headroom human-fatigue safety curves use analytical hardcoded fatigue parameters (no human-subject trials)."
+    ]
+  },
+  "temperature_scaling": {
+    "fitted_on": "val_answerable",
+    "t_opt": 1.0416,
+    "val_nll_before": 2.6954,
+    "val_nll_after": 2.6945,
+    "test_nll_before": 2.6404,
+    "test_nll_after": 2.6419
+  },
+  "answerable_only_metrics": {
+    "n_test_answerable": 180,
+    "zero_shot_accuracy_answerable": 0.3278,
+    "clean_accuracy": 0.4833,
+    "degraded_occluded_accuracy": 0.0167,
+    "raw_softmax": {
+      "auroc": 0.8388,
+      "ece": 0.1125,
+      "aurc": 0.4611
+    },
+    "temp_scaled_softmax": {
+      "auroc": 0.8379,
+      "ece": 0.1236,
+      "aurc": 0.4611
+    },
+    "oversight_probe": {
+      "auroc": 0.8494,
+      "ece": 0.0709,
+      "aurc": 0.4504
+    }
+  },
+  "all_regime_metrics": {
+    "n_test_total": 240,
+    "overall_forced_accuracy": 0.2458,
+    "raw_softmax": {
+      "auroc": 0.8095,
+      "ece": 0.0638,
+      "aurc": 0.5809,
+      "val_selected_headroom": {
+        "escalation_rate": 0.88,
+        "escalated_count": 211,
+        "realized_safety": 0.5884,
+        "human_accuracy": 0.5603,
+        "net_utility": 0.518
+      }
+    },
+    "temp_scaled_softmax": {
+      "auroc": 0.8078,
+      "ece": 0.047,
+      "aurc": 0.5802,
+      "val_selected_headroom": {
+        "escalation_rate": 0.88,
+        "escalated_count": 211,
+        "realized_safety": 0.5884,
+        "human_accuracy": 0.5603,
+        "net_utility": 0.518
+      }
+    },
+    "oversight_probe": {
+      "auroc": 0.895,
+      "ece": 0.0609,
+      "aurc": 0.5357,
+      "val_selected_headroom": {
+        "escalation_rate": 0.88,
+        "escalated_count": 211,
+        "realized_safety": 0.5884,
+        "human_accuracy": 0.5603,
+        "net_utility": 0.518
+      }
+    }
+  },
+  "conformal_lac": {
+    "alpha": 0.1,
+    "target_coverage": 0.9,
+    "raw_softmax": {
+      "q_hat_cal": 0.993,
+      "empirical_coverage": 0.9111,
+      "avg_set_size": 20.45,
+      "singleton_rate": 0.0,
+      "uacc": 0.0975
+    },
+    "temp_scaled_softmax": {
+      "q_hat_cal": 0.9925,
+      "empirical_coverage": 0.9111,
+      "avg_set_size": 20.5778,
+      "singleton_rate": 0.0,
+      "uacc": 0.0969,
+      "clean_subset_coverage": 0.9667,
+      "clean_subset_avg_set_size": 17.325,
+      "degraded_subset_coverage": 0.8,
+      "degraded_subset_avg_set_size": 27.0833
+    }
+  },
+  "decoupled_detection": {
+    "visual_reliability_auroc": 1.0,
+    "answerability_ood_auroc": 0.9998,
+    "clean_vs_ood_auroc": 1.0,
+    "raw_max_cos_sim_ood_auroc": 0.7439,
+    "raw_sharpness_visual_auroc": 1.0
+  },
+  "agentx_routing": {
+    "human_capacity_budget": 0.22,
+    "val_tuned_thresholds": {
+      "visual_thresh": 0.55,
+      "answerable_thresh": 0.65,
+      "escalate_thresh": 0.75,
+      "val_routing_utility": 0.6152
+    },
+    "decision_counts": {
+      "AUTO_ACT": 67,
+      "ESCALATE_TO_HUMAN": 53,
+      "REQUEST_BETTER_VIEW": 58,
+      "ABSTAIN": 62
+    },
+    "per_regime_routing": {
+      "clean": {
+        "AUTO_ACT": 67,
+        "ESCALATE_TO_HUMAN": 53,
+        "REQUEST_BETTER_VIEW": 0,
+        "ABSTAIN": 0
+      },
+      "degraded_occluded": {
+        "AUTO_ACT": 0,
+        "ESCALATE_TO_HUMAN": 0,
+        "REQUEST_BETTER_VIEW": 58,
+        "ABSTAIN": 2
+      },
+      "unsolvable_ood": {
+        "AUTO_ACT": 0,
+        "ESCALATE_TO_HUMAN": 0,
+        "REQUEST_BETTER_VIEW": 0,
+        "ABSTAIN": 60
+      }
+    },
+    "auto_act_count": 67,
+    "auto_act_rate": 0.2792,
+    "auto_act_accuracy": 0.6269,
+    "ood_abstain_recall": 1.0,
+    "degraded_request_view_recall": 0.9667
+  },
+  "headroom_diagnostic_test_curve": {
+    "note": "Post-hoc diagnostic sweep on test (NOT used for operating-point selection).",
+    "zero_oversight_safety": 0.2458,
+    "post_hoc_peak_safety": 0.5908,
+    "post_hoc_peak_rate": 0.92,
+    "full_escalation_safety": 0.5601
+  },
+  "paired_bootstrap_95ci": {
+    "n_bootstrap": 1000,
+    "seed": 42,
+    "n_test": 240,
+    "methods": {
+      "raw_softmax": {
+        "auroc": {
+          "point": 0.8095,
+          "ci_low": 0.7442,
+          "ci_high": 0.872
+        },
+        "ece": {
+          "point": 0.0638,
+          "ci_low": 0.0482,
+          "ci_high": 0.1163
+        },
+        "aurc": {
+          "point": 0.5809,
+          "ci_low": 0.4902,
+          "ci_high": 0.6646
+        },
+        "headroom_safety": {
+          "point": 0.5884,
+          "ci_low": 0.5634,
+          "ci_high": 0.6051
+        }
+      },
+      "temp_scaled_softmax": {
+        "auroc": {
+          "point": 0.8078,
+          "ci_low": 0.7422,
+          "ci_high": 0.8709
+        },
+        "ece": {
+          "point": 0.047,
+          "ci_low": 0.0409,
+          "ci_high": 0.1019
+        },
+        "aurc": {
+          "point": 0.5802,
+          "ci_low": 0.4903,
+          "ci_high": 0.6651
+        },
+        "headroom_safety": {
+          "point": 0.5884,
+          "ci_low": 0.5634,
+          "ci_high": 0.6051
+        }
+      },
+      "oversight_vlm": {
+        "auroc": {
+          "point": 0.895,
+          "ci_low": 0.8461,
+          "ci_high": 0.9376
+        },
+        "ece": {
+          "point": 0.0609,
+          "ci_low": 0.0439,
+          "ci_high": 0.1075
+        },
+        "aurc": {
+          "point": 0.5357,
+          "ci_low": 0.4496,
+          "ci_high": 0.6222
+        },
+        "headroom_safety": {
+          "point": 0.5884,
+          "ci_low": 0.5676,
+          "ci_high": 0.6134
+        }
+      }
+    },
+    "paired_deltas": {
+      "oversight_vlm_minus_raw_softmax": {
+        "auroc": {
+          "point": 0.0855,
+          "ci_low": 0.0438,
+          "ci_high": 0.1303,
+          "zero_in_ci": false
+        },
+        "ece": {
+          "point": -0.0029,
+          "ci_low": -0.0511,
+          "ci_high": 0.0389,
+          "zero_in_ci": true
+        },
+        "aurc": {
+          "point": -0.0452,
+          "ci_low": -0.0703,
+          "ci_high": -0.0158,
+          "zero_in_ci": false
+        },
+        "headroom_safety": {
+          "point": 0.0,
+          "ci_low": -0.0167,
+          "ci_high": 0.025,
+          "zero_in_ci": true
+        }
+      },
+      "oversight_vlm_minus_temp_scaled_softmax": {
+        "auroc": {
+          "point": 0.0872,
+          "ci_low": 0.0449,
+          "ci_high": 0.1328,
+          "zero_in_ci": false
+        },
+        "ece": {
+          "point": 0.0139,
+          "ci_low": -0.0437,
+          "ci_high": 0.0508,
+          "zero_in_ci": true
+        },
+        "aurc": {
+          "point": -0.0444,
+          "ci_low": -0.071,
+          "ci_high": -0.0157,
+          "zero_in_ci": false
+        },
+        "headroom_safety": {
+          "point": 0.0,
+          "ci_low": -0.0167,
+          "ci_high": 0.025,
+          "zero_in_ci": true
+        }
+      }
+    }
+  }
+}
